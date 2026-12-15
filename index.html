@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11261e">
+  <title>RichPath — A practical plan for your next move</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241e;
+      --muted: #65736b;
+      --paper: #f6f5ef;
+      --card: #fffefa;
+      --green: #173c2c;
+      --green-light: #e6eee6;
+      --lime: #d7f06a;
+      --line: #e6e6dc;
+      --orange: #e77a45;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar { height: 74px; display: flex; align-items: center; justify-content: space-between; padding: 0 7vw; border-bottom: 1px solid var(--line); background: rgba(255,254,250,.8); }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 850; letter-spacing: -.7px; }
+    .brand-mark { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--green); color: var(--lime); font-size: 18px; }
+    .top-note { color: var(--muted); font-size: 13px; }
+    main { width: min(1110px, 88vw); margin: 0 auto; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 52px; align-items: center; padding: 65px 0 50px; }
+    .eyebrow { color: #52705c; text-transform: uppercase; letter-spacing: 1.6px; font-size: 11px; font-weight: 800; }
+    h1 { font-size: clamp(42px, 6vw, 68px); line-height: .99; letter-spacing: -4px; max-width: 640px; margin: 15px 0 20px; }
+    h1 span { color: #63823e; }
+    .hero-copy { max-width: 520px; color: var(--muted); font-size: 17px; line-height: 1.7; margin: 0; }
+    .proof-card { background: var(--green); color: #fff; padding: 25px; border-radius: 19px; box-shadow: 0 16px 40px #173c2c1c; transform: rotate(1deg); }
+    .proof-top { display: flex; justify-content: space-between; align-items: center; color: #c5d5c7; font-size: 12px; }
+    .live-dot { height: 8px; width: 8px; background: var(--lime); border-radius: 50%; display: inline-block; margin-right: 7px; }
+    .proof-card h2 { font-size: 22px; line-height: 1.25; margin: 22px 0 18px; letter-spacing: -.5px; }
+    .mini-step { display: flex; gap: 12px; border-top: 1px solid #ffffff25; padding: 12px 0; color: #e4eee4; font-size: 13px; }
+    .mini-step b { color: var(--lime); }
+    .form-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px; box-shadow: 0 12px 36px #2633230a; }
+    .form-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 27px; gap: 20px; }
+    .form-head h2 { margin: 0 0 7px; letter-spacing: -1px; font-size: 25px; }
+    .form-head p { color: var(--muted); margin: 0; font-size: 14px; }
+    .step-pill { white-space: nowrap; border-radius: 99px; padding: 8px 11px; color: #4a6548; background: var(--green-light); font-size: 12px; font-weight: 750; }
+    .questions { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 30px; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    legend { margin-bottom: 12px; font-weight: 750; font-size: 14px; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .option { position: relative; }
+    .option input { position: absolute; opacity: 0; pointer-events: none; }
+    .option span { display: inline-flex; padding: 10px 13px; background: #fff; border: 1px solid var(--line); border-radius: 9px; color: #58665e; font-size: 13px; transition: .15s ease; }
+    .option input:checked + span { background: var(--green); color: white; border-color: var(--green); }
+    .option input:focus-visible + span { outline: 3px solid #adc97b; outline-offset: 2px; }
+    .country-field label { display: block; font-size: 14px; font-weight: 750; margin-bottom: 12px; }
+    .country-field input { border: 1px solid var(--line); border-radius: 9px; padding: 11px 13px; width: 100%; color: var(--ink); background: #fff; outline: none; }
+    .country-field input:focus { border-color: #63823e; box-shadow: 0 0 0 3px #63823e20; }
+    .form-footer { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-top: 29px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .fine-print { max-width: 490px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .primary { border: 0; background: var(--green); color: white; padding: 14px 19px; border-radius: 10px; font-weight: 750; transition: transform .15s, background .15s; }
+    .primary:hover { background: #24543b; transform: translateY(-1px); }
+    #plan { display: none; padding: 35px 0 75px; }
+    .plan-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .plan-heading h2 { font-size: 34px; letter-spacing: -1.5px; margin: 7px 0 0; }
+    .secondary { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 9px; padding: 10px 14px; font-weight: 700; }
+    .plan-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+    .path-card { background: var(--green); color: white; border: 0; }
+    .path-label { color: var(--lime); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .path-card h3 { font-size: 28px; letter-spacing: -1px; margin: 10px 0; }
+    .path-card p { color: #d3e1d5; line-height: 1.6; margin: 0; }
+    .plan-meta { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+    .meta-chip { background: #ffffff19; border: 1px solid #ffffff30; color: #eef4ed; padding: 7px 10px; border-radius: 99px; font-size: 12px; }
+    .panel h3 { font-size: 17px; margin: 0 0 17px; letter-spacing: -.3px; }
+    .steps { display: grid; gap: 0; }
+    .plan-step { display: grid; grid-template-columns: 29px 1fr; gap: 10px; border-top: 1px solid var(--line); padding: 13px 0; }
+    .plan-step:first-child { border-top: 0; padding-top: 0; }
+    .number { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: var(--green-light); color: var(--green); font-size: 12px; font-weight: 800; }
+    .plan-step b { display: block; font-size: 13px; margin-bottom: 4px; }
+    .plan-step p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+    .script { background: #f2f3eb; padding: 16px; border-radius: 10px; font-size: 13px; line-height: 1.6; color: #405447; }
+    .script-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; font-weight: 800; margin: 0 0 8px; }
+    .tracker { grid-column: 1 / -1; }
+    .tracker-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .tracker-head p { margin: -8px 0 17px; color: var(--muted); font-size: 13px; }
+    .progress { height: 7px; background: #edf0e9; border-radius: 99px; margin-bottom: 16px; overflow: hidden; }
+    .progress > span { display: block; height: 100%; width: 0; background: #779648; transition: width .2s; }
+    .task-list { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .task { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; color: #45554a; font-size: 12px; line-height: 1.45; }
+    .task input { accent-color: var(--green); margin: 2px 0 0; }
+    .task.done span { text-decoration: line-through; color: #87918a; }
+    .disclaimer { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 17px 0 0; }
+    footer { border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 12px; padding: 23px 15px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 760px) {
+      .topbar { padding: 0 6vw; }
+      .top-note { display: none; }
+      main { width: 88vw; }
+      .hero { grid-template-columns: 1fr; gap: 28px; padding: 43px 0 34px; }
+      h1 { letter-spacing: -2.7px; }
+      .proof-card { max-width: 500px; transform: none; }
+      .form-wrap { padding: 23px 18px; }
+      .questions, .plan-grid { grid-template-columns: 1fr; }
+      .tracker { grid-column: auto; }
+      .task-list { grid-template-columns: 1fr; }
+      .form-footer { align-items: flex-start; flex-direction: column; }
+      .primary { width: 100%; }
+      .plan-heading { align-items: flex-start; flex-direction: column; }
+      .plan-heading h2 { font-size: 29px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">↗</span> richpath<span style="color:#779648">.</span></div>
+    <div class="top-note">Small steps. Your starting point.</div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <div class="eyebrow">A practical plan starts here</div>
+        <h1 id="hero-title">Make your next move <span>count.</span></h1>
+        <p class="hero-copy">Tell us what you have to work with. Get a clear first-week plan, a customer script, and a simple tracker—built around your skills, time, and location.</p>
+      </div>
+      <aside class="proof-card" aria-label="Example plan preview">
+        <div class="proof-top"><span><i class="live-dot"></i>PLAN PREVIEW</span><span>01 / 04</span></div>
+        <h2>Start with what you know. Find one real customer.</h2>
+        <div class="mini-step"><b>01</b><span>Pick one offer people nearby already pay for</span></div>
+        <div class="mini-step"><b>02</b><span>Test it with three potential customers</span></div>
+        <div class="mini-step"><b>03</b><span>Use the feedback to make your next move</span></div>
+      </aside>
+    </section>
+
+    <section class="form-wrap" id="intake" aria-labelledby="form-title">
+      <div class="form-head">
+        <div><h2 id="form-title">Build your starting plan</h2><p>Four quick answers. No hype, just a useful place to begin.</p></div>
+        <span class="step-pill">ABOUT 1 MIN</span>
+      </div>
+      <form id="plan-form">
+        <div class="questions">
+          <fieldset>
+            <legend>1. How much can you start with?</legend>
+            <div class="options">
+              <label class="option"><input type="radio" name="money" value="0" required><span>$0</span></label>
+              <label class="option"><input type="radio" name="money" value="50"><span>$50</span></label>
+              <label class="option"><input type="radio" name="money" value="500"><span>$500</span></label>
+              <label class="option"><input type="radio" name="money" value="5000"><span>$5,000</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>2. What are you good at?</legend>
+            <div class="options">
+              <label class="option"><input type="radio" name="skill" value="Design" required><span>Design</span></label>
+              <label class="option"><input type="radio" name="skill" value="Talking"><span>Talking</span></label>
+              <label class="option"><input type="radio" name="skill" value="Fixing things"><span>Fixing things</span></label>
+              <label class="option"><input type="radio" name="skill" value="Cooking"><span>Cooking</span></label>
+              <label class="option"><input type="radio" name="skill" value="Coding"><span>Coding</span></label>
+              <label class="option"><input type="radio" name="skill" value="Farming"><span>Farming</span></label>
+              <label class="option"><input type="radio" name="skill" value="Selling"><span>Selling</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>3. How much time can you give each day?</legend>
+            <div class="options">
+              <label class="option"><input type="radio" name="time" value="1 hour" required><span>1 hour</span></label>
+              <label class="option"><input type="radio" name="time" value="3 hours"><span>3 hours</span></label>
+              <label class="option"><input type="radio" name="time" value="Full-time"><span>Full-time</span></label>
+            </div>
+          </fieldset>
+          <div class="country-field">
+            <label for="country">4. Where are you based?</label>
+            <input id="country" name="country" autocomplete="country-name" placeholder="Country" required maxlength="60">
+          </div>
+        </div>
+        <div class="form-footer">
+          <div class="fine-print">This starter tool does not promise income or provide financial advice. Treat prices as examples, check local rules, and test demand before spending money.</div>
+          <button class="primary" type="submit">Build my Rich Plan <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="plan" aria-live="polite" aria-labelledby="plan-title">
+      <div class="plan-heading">
+        <div><div class="eyebrow" id="plan-kicker">YOUR FIRST WEEK</div><h2 id="plan-title">Your Rich Plan</h2></div>
+        <button class="secondary" id="edit-answers" type="button">Edit my answers</button>
+      </div>
+      <div class="plan-grid">
+        <article class="panel path-card">
+          <div class="path-label">Your path</div>
+          <h3 id="path-title"></h3>
+          <p id="path-summary"></p>
+          <div class="plan-meta"><span class="meta-chip" id="country-chip"></span><span class="meta-chip" id="time-chip"></span><span class="meta-chip" id="budget-chip"></span></div>
+        </article>
+        <article class="panel">
+          <h3>Your first moves</h3>
+          <div class="steps" id="plan-steps"></div>
+        </article>
+        <article class="panel">
+          <h3>Try saying this</h3>
+          <p class="script-label">A simple first message</p>
+          <div class="script" id="customer-script"></div>
+        </article>
+        <article class="panel">
+          <h3>Keep the risk small</h3>
+          <div class="steps" id="guardrails"></div>
+        </article>
+        <article class="panel tracker">
+          <div class="tracker-head">
+            <div><h3>Your 7-day action tracker</h3><p>Check off a task when it is done. Your progress is saved on this device.</p></div>
+            <span class="step-pill" id="progress-label">0 / 7 DONE</span>
+          </div>
+          <div class="progress" role="progressbar" aria-label="Weekly task completion" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0"><span id="progress-bar"></span></div>
+          <div class="task-list" id="task-list"></div>
+          <p class="disclaimer" id="storage-notice" role="status" hidden></p>
+          <p class="disclaimer">This is a planning aid, not a promise of earnings. Adjust prices and business practices to your local market, and avoid spending money you cannot afford to lose.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer>RichPath helps you plan a practical next step. Your results depend on your choices and local market.</footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var storageKey = "richpath-plan-v1";
+      var form = document.getElementById("plan-form");
+      var intake = document.getElementById("intake");
+      var plan = document.getElementById("plan");
+      var tasks = [];
+      var savedState = readSavedState();
+
+      function showStorageNotice(message) {
+        var notice = document.getElementById("storage-notice");
+        notice.textContent = message;
+        notice.hidden = false;
+      }
+
+      function readSavedState() {
+        try {
+          var saved = window.localStorage.getItem(storageKey);
+          return saved ? JSON.parse(saved) : null;
+        } catch (error) {
+          showStorageNotice("Your saved plan could not be read. Create a new plan; browser storage may be unavailable.");
+          return null;
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(savedState));
+        } catch (error) {
+          showStorageNotice("Your plan is open, but this browser could not save it. Keep this page open or note your progress.");
+        }
+      }
+
+      function selectedValue(name) {
+        var selected = form.querySelector('input[name="' + name + '"]:checked');
+        return selected ? selected.value : "";
+      }
+
+      function createPlan(answers) {
+        var skill = answers.skill;
+        var money = Number(answers.money);
+        var templates = {
+          "Design": {
+            title: money >= 500 ? "Package a small digital product" : "Offer one focused design service",
+            summary: money >= 500
+              ? "Build a small set of useful templates, show a preview, and validate interest before investing in tools or ads."
+              : "Turn one design skill into a clear, small service. Talk to potential customers before making a big portfolio or buying software.",
+            moves: [
+              ["Choose one useful outcome", "Pick a single design deliverable for a specific type of local customer, such as a menu, flyer, or social post."],
+              ["Make one strong sample", "Create a sample with free or already-owned tools. Ask two people in the target audience what they would change."],
+              ["Set a test price", "Check comparable local offers and quote a small, clearly scoped price. Confirm what revisions are included."],
+              ["Contact five prospects", "Share the sample directly with local shops, community groups, or people who may need the design."]
+            ],
+            script: "Hi! I made a sample [menu/post/flyer] for businesses like yours. Would this be useful? I can make one for you for [your price], including [what is included]. No pressure—happy to show the sample first."
+          },
+          "Talking": {
+            title: "Connect buyers with local sellers",
+            summary: "Use your communication skills to help a local seller find customers. Agree on permission, price, and commission before you advertise anything.",
+            moves: [
+              ["Find three willing sellers", "Ask local sellers what they offer, their current price, and whether they want help finding buyers."],
+              ["Agree on the terms first", "Get clear permission to share the offer. Confirm stock, delivery, payment, and any commission in writing."],
+              ["Share a truthful listing", "Post the seller-approved details and photos in relevant local groups or your status. Use your own contact details only with consent."],
+              ["Track every introduction", "Keep a simple record of interested buyers, seller responses, completed sales, and any agreed commission."]
+            ],
+            script: "Hi, I know someone nearby who offers [product/service]. It costs [seller's price], and I can connect you if you're interested. Want me to check availability?"
+          },
+          "Fixing things": {
+            title: "Sell a small repair service",
+            summary: "Start with a repair you can do safely and reliably. Begin with a narrow service and confirm the fault and price before starting work.",
+            moves: [
+              ["Choose a safe, specific repair", "List the repairs you already know how to do. Exclude work that needs a license, specialist tools, or training you do not have."],
+              ["Check demand nearby", "Ask five people or local groups what small repair they struggle to find. Look at local prices and expectations."],
+              ["Prepare a clear offer", "State what is included, your availability, likely parts cost, and what happens if the item cannot be repaired."],
+              ["Do one paid or trial job", "Get the owner's approval before work, document the condition, and ask for feedback after completing it."]
+            ],
+            script: "Hi! I'm offering [specific repair] in [area]. I can take a look at [item/problem] and give you the price before doing any work. Would you like to arrange a time?"
+          },
+          "Cooking": {
+            title: "Test a small preorder food offer",
+            summary: "Choose one dish people already know, take interest before buying ingredients, and check local food safety and selling requirements.",
+            moves: [
+              ["Pick one dish and portion", "Choose something you can prepare consistently. Write down ingredients, portion size, and realistic preparation time."],
+              ["Calculate the real cost", "Include ingredients, packaging, fuel, transport, and your time. Check local food safety rules before selling."],
+              ["Ask for preorders", "Show a photo or sample to a small group. Confirm quantity, pickup or delivery, and price before purchasing ingredients."],
+              ["Deliver carefully and learn", "Prepare only confirmed orders, label common allergens, and ask buyers what they would order again."]
+            ],
+            script: "I'm testing [dish] this [day] in [area]. A [portion size] portion is [price], pickup/delivery is [details]. I'm taking a few preorders—would you like one?"
+          },
+          "Coding": {
+            title: "Build one useful digital fix",
+            summary: "Offer a small, concrete coding outcome to a customer instead of building a large product before confirming anyone needs it.",
+            moves: [
+              ["Pick one customer problem", "Ask a local business or community group what repetitive task or online issue costs them time."],
+              ["Define a tiny deliverable", "Describe the simplest fix, what is included, what is not, and how the customer can review it."],
+              ["Show a working sample", "Use a demo or mock-up with no real customer data. Ask for feedback before taking payment."],
+              ["Agree on scope and price", "Check local rates, put the scope and delivery date in writing, and never promise security or uptime you cannot provide."]
+            ],
+            script: "Hi! I help with small [website/automation] fixes. I noticed [specific issue]. I could deliver [small outcome] by [date] for [price]. Would a quick chat be useful?"
+          },
+          "Farming": {
+            title: "Test a local produce opportunity",
+            summary: "Find out what local buyers need and when. Start with a small, low-risk test that fits the season and your land, tools, and local rules.",
+            moves: [
+              ["Talk to three potential buyers", "Ask households, shops, or food sellers what they buy regularly, in what quantity, and which days they need it."],
+              ["Check season and constraints", "Confirm local growing conditions, water, input costs, transport, and any land or trading requirements."],
+              ["Choose a small test", "Use existing resources where possible. Estimate costs and timing before buying seed, stock, or equipment."],
+              ["Agree on a buyer first", "Share realistic availability and quality. Avoid promising a harvest or quantity before you know you can deliver."]
+            ],
+            script: "I'm checking interest in [produce] for [time period]. What quantity do you normally need, what quality do you expect, and what price range works for you?"
+          },
+          "Selling": {
+            title: "Resell only after checking demand",
+            summary: "Choose a product people nearby already seek out. Confirm supplier reliability and buyer interest before committing much of your starting money.",
+            moves: [
+              ["Choose one product category", "Ask five potential buyers what they struggle to find and compare local prices for a specific item."],
+              ["Verify a supplier", "Check quality, delivery time, return terms, and total cost. Avoid paying an unknown supplier before verifying them."],
+              ["Test with low or no stock", "Where appropriate, use a clear preorder or a small sample. State delivery timing honestly and refund if you cannot fulfill."],
+              ["Review the numbers", "Record the full cost, selling price, time spent, and unsold stock before deciding whether to repeat."]
+            ],
+            script: "I'm checking interest in [product] at around [price]. If I can confirm availability and delivery by [date], would you want one? No payment until details are confirmed."
+          }
+        };
+        var chosen = templates[skill];
+        var hoursPerDay = answers.time === "Full-time" ? 6 : (answers.time === "3 hours" ? 3 : 1);
+        var weeklyTasks = [
+          "Write down your offer in one sentence and choose the kind of customer you want to help.",
+          "Research three local alternatives. Note their prices, what customers like, and what is missing.",
+          "Talk to two potential customers. Ask about their needs before pitching your idea.",
+          "Make a simple sample, listing, or clear description using tools you already have.",
+          "Share your offer with three relevant people or groups, with permission where needed.",
+          "Follow up politely. Record questions, objections, interest, and any confirmed next steps.",
+          "Review your costs, time, and feedback. Keep, adjust, or stop the idea before investing more."
+        ];
+        if (hoursPerDay === 1) {
+          weeklyTasks = weeklyTasks.map(function (task) { return task + " (aim for about 1 hour.)"; });
+        } else if (hoursPerDay === 6) {
+          weeklyTasks[0] += " Set aside a focused work block and a short break.";
+          weeklyTasks[4] += " Leave time to respond to interested people.";
+        }
+        var spendAdvice = money === 0
+          ? "Starting budget: $0. Use free channels and existing tools; do not borrow to test this idea."
+          : "Starting budget: $" + money.toLocaleString("en-US") + ". Treat this as a ceiling, not a target to spend. Validate demand before buying anything.";
+        return {
+          title: chosen.title,
+          summary: chosen.summary,
+          moves: chosen.moves,
+          script: chosen.script,
+          tasks: weeklyTasks,
+          spend: spendAdvice,
+          guardrails: [
+            ["Keep the first test small", money === 0 ? "Start with conversations and free channels; avoid paid ads or borrowing." : "Use existing resources first. Spend only a small amount you can afford to lose after checking demand."],
+            ["Check local requirements", "Rules for food, repairs, taxes, selling, and customer data vary by location. Confirm requirements before offering the service."],
+            ["Use honest numbers", "Estimate income only after you know your costs and have real orders. There is no guaranteed result or timeline."]
+          ]
+        };
+      }
+
+      function addPlanStep(container, index, title, description) {
+        var item = document.createElement("div");
+        item.className = "plan-step";
+        var number = document.createElement("span");
+        number.className = "number";
+        number.textContent = String(index + 1);
+        var text = document.createElement("div");
+        var heading = document.createElement("b");
+        heading.textContent = title;
+        var detail = document.createElement("p");
+        detail.textContent = description;
+        text.appendChild(heading);
+        text.appendChild(detail);
+        item.appendChild(number);
+        item.appendChild(text);
+        container.appendChild(item);
+      }
+
+      function render(answers, checkedTasks) {
+        var result = createPlan(answers);
+        document.getElementById("path-title").textContent = result.title;
+        document.getElementById("path-summary").textContent = result.summary;
+        document.getElementById("country-chip").textContent = answers.country;
+        document.getElementById("time-chip").textContent = answers.time + " / day";
+        document.getElementById("budget-chip").textContent = "$" + Number(answers.money).toLocaleString("en-US") + " starting budget";
+        document.getElementById("plan-title").textContent = "Your Rich Plan, " + answers.country;
+        document.getElementById("customer-script").textContent = result.script;
+
+        var steps = document.getElementById("plan-steps");
+        var guardrails = document.getElementById("guardrails");
+        steps.replaceChildren();
+        guardrails.replaceChildren();
+        result.moves.forEach(function (move, index) {
+          addPlanStep(steps, index, move[0], move[1]);
+        });
+        result.guardrails.forEach(function (item, index) {
+          addPlanStep(guardrails, index, item[0], item[1]);
+        });
+        addPlanStep(guardrails, result.guardrails.length, "Budget note", result.spend);
+
+        tasks = result.tasks;
+        var taskList = document.getElementById("task-list");
+        taskList.replaceChildren();
+        tasks.forEach(function (task, index) {
+          var label = document.createElement("label");
+          label.className = "task";
+          var checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(checkedTasks && checkedTasks[index]);
+          var text = document.createElement("span");
+          text.textContent = "Day " + (index + 1) + ": " + task;
+          if (checkbox.checked) label.classList.add("done");
+          checkbox.addEventListener("change", function () {
+            label.classList.toggle("done", checkbox.checked);
+            savedState.checkedTasks[index] = checkbox.checked;
+            saveState();
+            updateProgress();
+          });
+          label.appendChild(checkbox);
+          label.appendChild(text);
+          taskList.appendChild(label);
+        });
+        updateProgress();
+        intake.hidden = true;
+        plan.style.display = "block";
+        document.getElementById("plan-kicker").textContent = "YOUR FIRST WEEK · " + answers.skill.toUpperCase();
+        plan.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function updateProgress() {
+        var done = document.querySelectorAll("#task-list input:checked").length;
+        document.getElementById("progress-label").textContent = done + " / " + tasks.length + " DONE";
+        document.getElementById("progress-bar").style.width = (tasks.length ? done / tasks.length * 100 : 0) + "%";
+        document.querySelector(".progress").setAttribute("aria-valuenow", String(done));
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        var answers = {
+          money: selectedValue("money"),
+          skill: selectedValue("skill"),
+          time: selectedValue("time"),
+          country: document.getElementById("country").value.trim()
+        };
+        savedState = { answers: answers, checkedTasks: new Array(7).fill(false) };
+        saveState();
+        render(answers, savedState.checkedTasks);
+      });
+
+      document.getElementById("edit-answers").addEventListener("click", function () {
+        intake.hidden = false;
+        plan.style.display = "none";
+        intake.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      if (savedState && savedState.answers) {
+        ["money", "skill", "time"].forEach(function (name) {
+          var input = form.querySelector('input[name="' + name + '"][value="' + savedState.answers[name] + '"]');
+          if (input) input.checked = true;
+        });
+        document.getElementById("country").value = savedState.answers.country || "";
+        render(savedState.answers, savedState.checkedTasks || []);
+      }
+    }());
+  </script>
+</body>
+</html>
